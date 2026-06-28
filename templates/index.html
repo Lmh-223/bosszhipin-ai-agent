@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss直聘求职助手</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #333; }
+  .header { background: #1677ff; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 20px; font-weight: 600; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .card h2 { font-size: 16px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+  .full-width { grid-column: 1 / -1; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; font-weight: 500; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px; }
+  .form-group textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn { padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.15s; position: relative; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #1677ff; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #4096ff; }
+  .btn-success { background: #52c41a; color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #73d13d; }
+  .btn-warning { background: #faad14; color: #fff; }
+  .btn-warning:hover:not(:disabled) { background: #ffc53d; }
+  .btn-danger { background: #ff4d4f; color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #ff7875; }
+  .btn-default { background: #f5f5f5; color: #333; border: 1px solid #d9d9d9; }
+  .btn-default:hover:not(:disabled) { background: #e8e8e8; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn .spinner { display: none; width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 6px; vertical-align: middle; }
+  .btn.loading .spinner { display: inline-block; }
+  .btn.loading .btn-text { opacity: 0.7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .log-panel { background: #1e1e1e; color: #ccc; border-radius: 8px; padding: 16px; height: 400px; overflow-y: auto; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; line-height: 1.6; }
+  .log-panel .log-line { white-space: pre-wrap; word-break: break-all; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat-item { text-align: center; padding: 16px; background: #fafafa; border-radius: 8px; }
+  .stat-item .stat-val { font-size: 28px; font-weight: 700; color: #1677ff; }
+  .stat-item .stat-label { font-size: 12px; color: #999; margin-top: 4px; }
+  .status-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  .status-idle { background: #f0f0f0; color: #666; }
+  .status-running { background: #f6ffed; color: #52c41a; }
+  .status-paused { background: #fff7e6; color: #faad14; }
+  .keyword-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .keyword-tag { background: #e6f4ff; color: #1677ff; padding: 2px 10px; border-radius: 4px; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  .keyword-tag .remove { cursor: pointer; font-size: 16px; line-height: 1; color: #999; }
+  .keyword-tag .remove:hover { color: #ff4d4f; }
+  .tag-input { flex: 1; min-width: 120px; border: none; outline: none; font-size: 13px; padding: 4px; }
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checkbox-item { display: flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 4px; cursor: pointer; font-size: 13px; user-select: none; transition: all 0.15s; }
+  .checkbox-item:hover { border-color: #1677ff; }
+  .checkbox-item.checked { background: #e6f4ff; border-color: #1677ff; color: #1677ff; }
+  .checkbox-item input { display: none; }
+  .toast { position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 8px; color: #fff; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .toast-success { background: #52c41a; }
+  .toast-error { background: #ff4d4f; }
+  .toast-info { background: #1677ff; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .toggle { position: relative; width: 44px; height: 24px; border-radius: 12px; background: #ccc; cursor: pointer; transition: background 0.2s; }
+  .toggle.on { background: #1677ff; }
+  .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .toggle.on::after { left: 22px; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 700px; max-height: 80vh; display: flex; flex-direction: column; }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h3 { font-size: 16px; }
+  .modal-close { cursor: pointer; font-size: 20px; color: #999; border: none; background: none; }
+  .modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+  .modal-body textarea { width: 100%; min-height: 300px; font-family: 'Cascadia Code', monospace; font-size: 12px; border: 1px solid #d9d9d9; border-radius: 6px; padding: 10px; }
+  .modal-body .cookie-item { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+  .modal-body .cookie-item input { flex: 1; padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 12px; }
+  .modal-body .cookie-item .cookie-name { width: 120px; font-weight: 500; }
+  .modal-body .cookie-item .cookie-value { flex: 2; }
+  .modal-body .cookie-item .cookie-http { font-size: 11px; color: #999; min-width: 40px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Boss直聘求职助手</h1>
+  <div>
+    <span id="statusBadge" class="status-badge status-idle">空闲</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Stats -->
+  <div class="card full-width">
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-val" id="dailyCount">0</div>
+        <div class="stat-label">今日已发</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="totalSent">0</div>
+        <div class="stat-label">累计沟通</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="dailyLimit">50</div>
+        <div class="stat-label">每日上限</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="deviceStatus">未连接</div>
+        <div class="stat-label">设备状态</div>
+      </div>
+    </div>
+    <div class="btn-group" style="margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="connectDevice()" id="btnConnect">
+        <span class="spinner"></span><span class="btn-text">连接设备</span>
+      </button>
+      <button class="btn btn-default" onclick="scanDevices()" id="btnScan">
+        <span class="spinner"></span><span class="btn-text">扫描设备</span>
+      </button>
+      <button class="btn btn-success" onclick="startTask()" id="btnStart">
+        <span class="spinner"></span><span class="btn-text">开始任务</span>
+      </button>
+      <button class="btn btn-warning" onclick="pauseTask()" id="btnPause">
+        <span class="spinner"></span><span class="btn-text">暂停</span>
+      </button>
+      <button class="btn btn-danger" onclick="stopTask()" id="btnStop">
+        <span class="spinner"></span><span class="btn-text">停止</span>
+      </button>
+    </div>
+    <!-- Device selector -->
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#666;flex-wrap:wrap;">
+      <span>连接模式：</span>
+      <select id="deviceTypeSelect" onchange="onDeviceTypeChange()" style="padding:4px 8px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+        <option value="usb">USB 真机</option>
+        <option value="emulator">模拟器</option>
+      </select>
+      <span id="deviceSerialLabel" style="margin-left:8px;">设备序列号：</span>
+      <input id="deviceSerialInput" placeholder="自动检测..." style="padding:4px 8px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:200px;">
+      <span id="deviceListHint" style="color:#999;"></span>
+    </div>
+  </div>
+
+  <!-- Search Config -->
+  <div class="card">
+    <h2>搜索设置</h2>
+    <div class="form-group">
+      <label>搜索关键词（回车添加）</label>
+      <div class="keyword-tags" id="keywordTags">
+        <input class="tag-input" id="keywordInput" placeholder="输入关键词后按回车..." onkeydown="addKeyword(event)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>城市（可多选）</label>
+      <div class="checkbox-group" id="cityChecks"></div>
+    </div>
+    <div class="form-group">
+      <label>最低薪资(K)</label>
+      <input id="cfgSalaryMin" type="number" placeholder="如：15">
+    </div>
+    <div class="form-group">
+      <label>学历要求（可多选）</label>
+      <div class="checkbox-group" id="educationChecks"></div>
+    </div>
+    <div class="form-group">
+      <label>工作经验（可多选）</label>
+      <div class="checkbox-group" id="experienceChecks"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveConfig()">
+      <span class="spinner"></span><span class="btn-text">保存设置</span>
+    </button>
+  </div>
+
+  <!-- Greeting + AI Config -->
+  <div class="card">
+    <h2>招呼语 & AI 设置</h2>
+    <div class="form-group">
+      <label>DeepSeek API Key（用于 AI 匹配简历和 JD）</label>
+      <input id="cfgApiKey" type="password" placeholder="sk-...">
+    </div>
+    <div class="toggle-row">
+      <div class="toggle" id="aiToggle" onclick="toggleAI()"></div>
+      <span style="font-size:13px;color:#666;">使用 AI 根据 JD + 简历生成个性化招呼</span>
+    </div>
+    <div class="form-group">
+      <label>我的简历（AI 模式下必填）</label>
+      <textarea id="cfgResume" rows="6" placeholder="粘贴简历内容，AI 会自动匹配..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-default" onclick="analyzeResume()" id="btnAnalyze">
+        <span class="spinner"></span><span class="btn-text">AI 分析简历</span>
+      </button>
+      <span id="analyzeResult" style="font-size:12px;color:#999;align-self:center;"></span>
+    </div>
+    <div class="form-group" style="margin-top:12px;">
+      <label>备用招呼语模板（每行一条，AI 不可用时使用）</label>
+      <textarea id="cfgGreetings" rows="3"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>每条间隔(秒)</label>
+        <input id="cfgInterval" type="number" value="5" min="3">
+      </div>
+      <div class="form-group">
+        <label>每日上限(条)</label>
+        <input id="cfgDailyLimit" type="number" value="50" min="1">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveConfig()">
+      <span class="spinner"></span><span class="btn-text">保存设置</span>
+    </button>
+  </div>
+
+  <!-- Logs -->
+  <div class="card full-width">
+    <h2>运行日志</h2>
+    <div class="log-panel" id="logPanel"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let config = {};
+
+async function init() {
+  const res = await fetch('/api/config');
+  config = await res.json();
+  // Set device type selector
+  document.getElementById('deviceTypeSelect').value = config.device_type || 'usb';
+  document.getElementById('deviceSerialInput').value = config.device_serial || '';
+  onDeviceTypeChange();  // adjust visibility of serial input
+  renderConfig();
+  refreshState();
+  connectLogStream();
+}
+
+function onDeviceTypeChange() {
+  const isUSB = document.getElementById('deviceTypeSelect').value === 'usb';
+  document.getElementById('deviceSerialLabel').style.display = isUSB ? '' : 'none';
+  document.getElementById('deviceSerialInput').style.display = isUSB ? '' : 'none';
+  document.getElementById('deviceSerialInput').placeholder = isUSB ? '留空自动检测...' : '127.0.0.1:5555';
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast toast-' + (type || 'info') + ' show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function setLoading(btn, loading) {
+  if (loading) {
+    btn.classList.add('loading');
+    btn.disabled = true;
+    btn._origText = btn.querySelector('.btn-text').textContent;
+    btn.querySelector('.btn-text').textContent = '处理中...';
+  } else {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    if (btn._origText) btn.querySelector('.btn-text').textContent = btn._origText;
+  }
+}
+
+// --- Render Config ---
+
+const CITY_OPTIONS = ['北京','上海','广州','深圳','杭州','成都','武汉','南京','西安','苏州','重庆','长沙','天津','郑州','东莞','合肥','厦门','宁波','济南','青岛'];
+const EDUCATION_OPTIONS = ['不限','大专','本科','硕士','博士'];
+const EXPERIENCE_OPTIONS = ['不限','应届生','1年以下','1-3年','3-5年','5-10年','10年以上'];
+
+function renderCheckboxGroup(containerId, options, selected, field) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const label = document.createElement('label');
+    label.className = 'checkbox-item' + ((selected || []).includes(opt) ? ' checked' : '');
+    label.innerHTML = `<input type="checkbox" value="${opt}">${opt}`;
+    label.onclick = function(e) {
+      e.preventDefault();
+      const wasChecked = (config.search[field] || []).includes(opt);
+      if (!config.search[field]) config.search[field] = [];
+      if (field === 'educations' || field === 'experiences') {
+        if (opt === '不限') { config.search[field] = ['不限']; }
+        else {
+          config.search[field] = config.search[field].filter(v => v !== '不限');
+          if (wasChecked) config.search[field] = config.search[field].filter(v => v !== opt);
+          else if (!config.search[field].includes(opt)) config.search[field].push(opt);
+          if (config.search[field].length === 0) config.search[field] = ['不限'];
+        }
+      } else {
+        if (wasChecked) config.search[field] = config.search[field].filter(v => v !== opt);
+        else if (!config.search[field].includes(opt)) config.search[field].push(opt);
+      }
+      renderConfig();
+    };
+    container.appendChild(label);
+  });
+}
+
+function renderTagGroup(containerId, items, placeholder, addHandler, removeHandler) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  (items || []).forEach(item => {
+    const tag = document.createElement('span');
+    tag.className = 'keyword-tag';
+    tag.innerHTML = `${item} <span class="remove" onclick="${removeHandler}('${item.replace(/'/g, "\\'")}')">&times;</span>`;
+    container.appendChild(tag);
+  });
+  const inp = document.createElement('input');
+  inp.className = 'tag-input';
+  inp.placeholder = placeholder;
+  inp.onkeydown = addHandler;
+  container.appendChild(inp);
+}
+
+function renderConfig() {
+  renderTagGroup('keywordTags', config.search?.keywords || [], '输入关键词后按回车...', addKeyword, 'removeKeyword');
+  renderCheckboxGroup('cityChecks', CITY_OPTIONS, config.search?.cities || [], 'cities');
+  renderCheckboxGroup('educationChecks', EDUCATION_OPTIONS, config.search?.educations || [], 'educations');
+  renderCheckboxGroup('experienceChecks', EXPERIENCE_OPTIONS, config.search?.experiences || [], 'experiences');
+
+  document.getElementById('cfgSalaryMin').value = config.search?.salary_min || '';
+  document.getElementById('cfgApiKey').value = config.deepseek_api_key || '';
+  document.getElementById('cfgResume').value = config.resume_text || '';
+  document.getElementById('cfgInterval').value = config.greeting?.interval_seconds || 5;
+  document.getElementById('cfgDailyLimit').value = config.greeting?.daily_limit || 50;
+  document.getElementById('cfgGreetings').value = (config.greeting?.templates || []).join('\n');
+
+  const aiOn = config.greeting?.use_ai !== false;
+  const toggle = document.getElementById('aiToggle');
+  toggle.className = 'toggle' + (aiOn ? ' on' : '');
+}
+
+function toggleAI() {
+  config.greeting.use_ai = !(config.greeting.use_ai !== false);
+  renderConfig();
+}
+
+function makeAddHandler(field) {
+  return function(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const val = e.target.value.trim();
+    if (!val) return;
+    if (!config.search) config.search = {};
+    if (!config.search[field]) config.search[field] = [];
+    if (!config.search[field].includes(val)) {
+      config.search[field].push(val);
+      renderConfig();
+    }
+  };
+}
+
+function makeRemoveHandler(field) {
+  return function(val) {
+    if (config.search?.[field]) {
+      config.search[field] = config.search[field].filter(v => v !== val);
+      renderConfig();
+    }
+  };
+}
+
+const addKeyword = makeAddHandler('keywords');
+function removeKeyword(val) { makeRemoveHandler('keywords')(val); }
+
+// --- Save Config ---
+
+async function saveConfig(btn) {
+  config.search = config.search || {};
+  config.greeting = config.greeting || {};
+
+  config.search.keywords = config.search.keywords || [];
+  config.search.cities = config.search.cities || [];
+  config.search.educations = config.search.educations || [];
+  config.search.experiences = config.search.experiences || [];
+  config.search.salary_min = document.getElementById('cfgSalaryMin').value;
+  config.deepseek_api_key = document.getElementById('cfgApiKey').value;
+  config.resume_text = document.getElementById('cfgResume').value;
+  config.greeting.interval_seconds = parseInt(document.getElementById('cfgInterval').value) || 5;
+  config.greeting.daily_limit = parseInt(document.getElementById('cfgDailyLimit').value) || 50;
+  config.greeting.templates = document.getElementById('cfgGreetings').value.split('\n').filter(s => s.trim());
+
+  const target = btn || event.target;
+  setLoading(target, true);
+  try {
+    await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(config) });
+    showToast('配置已保存', 'success');
+    refreshState();
+  } catch(e) {
+    showToast('保存失败', 'error');
+  }
+  setLoading(target, false);
+}
+
+// --- Analyze Resume ---
+
+async function analyzeResume() {
+  const resume = document.getElementById('cfgResume').value;
+  const apiKey = document.getElementById('cfgApiKey').value;
+  if (!resume.trim()) { showToast('请先粘贴简历内容', 'error'); return; }
+  if (!apiKey.trim()) { showToast('请先填写 DeepSeek API Key', 'error'); return; }
+
+  const btn = document.getElementById('btnAnalyze');
+  setLoading(btn, true);
+  try {
+    const res = await fetch('/api/analyze-resume', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ resume_text: resume, api_key: apiKey })
+    });
+    const data = await res.json();
+    if (data.ok && data.result) {
+      const r = data.result;
+      document.getElementById('analyzeResult').textContent =
+        `技能: ${(r.skills||[]).join('、') || '未识别'} | 职位: ${r.title||'未识别'} | 年限: ${r.years||'未识别'} | ${r.summary||''}`;
+      showToast('简历分析完成', 'success');
+    } else {
+      showToast(data.error || '分析失败', 'error');
+    }
+  } catch(e) {
+    showToast('请求失败', 'error');
+  }
+  setLoading(btn, false);
+}
+
+// --- Device & Task Controls ---
+
+async function scanDevices() {
+  const btn = document.getElementById('btnScan');
+  setLoading(btn, true);
+  try {
+    const res = await fetch('/api/devices');
+    const data = await res.json();
+    const usb = data.usb || [];
+    const emus = data.emulators || [];
+
+    if (usb.length === 0 && emus.length === 0) {
+      showToast('未检测到任何设备。请确认：1) USB线已连接 2) 手机已开启USB调试 3) 已授权此电脑', 'error');
+    } else {
+      let msg = [];
+      if (usb.length > 0) {
+        msg.push(`USB设备: ${usb.map(d => d.serial + (d.model ? ` (${d.model})` : '')).join(', ')}`);
+        document.getElementById('deviceSerialInput').value = usb[0].serial;
+        document.getElementById('deviceTypeSelect').value = 'usb';
+        onDeviceTypeChange();
+      }
+      if (emus.length > 0) {
+        msg.push(`模拟器: ${emus.map(d => d.serial).join(', ')}`);
+      }
+      document.getElementById('deviceListHint').textContent = msg.join(' | ');
+      showToast(`发现 ${usb.length + emus.length} 台设备`, 'success');
+    }
+  } catch(e) {
+    showToast('扫描失败', 'error');
+  }
+  setLoading(btn, false);
+}
+
+async function connectDevice() {
+  // Save device config first
+  const deviceType = document.getElementById('deviceTypeSelect').value;
+  const deviceSerial = document.getElementById('deviceSerialInput').value.trim();
+
+  config.device_type = deviceType;
+  config.device_serial = deviceSerial;
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(config) });
+
+  const btn = document.getElementById('btnConnect');
+  setLoading(btn, true);
+  try {
+    const res = await fetch('/api/connect', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ device_type: deviceType, device_serial: deviceSerial })
+    });
+    const data = await res.json();
+    if (data.ok) showToast(data.msg || '设备已连接', 'success');
+    else showToast(data.error || '连接失败', 'error');
+  } catch(e) {
+    showToast('请求失败', 'error');
+  }
+  setLoading(btn, false);
+  refreshState();
+}
+
+async function disconnectDevice() {
+  await fetch('/api/disconnect', {method:'POST'});
+  showToast('已断开', 'info');
+  refreshState();
+}
+
+async function startTask() {
+  await saveConfig(document.getElementById('btnStart'));
+  const btn = document.getElementById('btnStart');
+  setLoading(btn, true);
+  try {
+    const res = await fetch('/api/start', {method:'POST'});
+    const data = await res.json();
+    if (data.ok) showToast('任务已启动', 'success');
+    else showToast(data.error || '启动失败', 'error');
+  } catch(e) {
+    showToast('请求失败', 'error');
+  }
+  setLoading(btn, false);
+  refreshState();
+}
+
+async function pauseTask() {
+  await fetch('/api/pause', {method:'POST'});
+  showToast('已暂停', 'info');
+}
+
+async function stopTask() {
+  const btn = document.getElementById('btnStop');
+  setLoading(btn, true);
+  await fetch('/api/stop', {method:'POST'});
+  showToast('已停止', 'info');
+  setLoading(btn, false);
+  refreshState();
+}
+
+// --- State & Logs ---
+
+async function refreshState() {
+  const res = await fetch('/api/state');
+  const state = await res.json();
+  document.getElementById('dailyCount').textContent = state.daily_count || 0;
+  document.getElementById('totalSent').textContent = (state.sent_jobs || []).length;
+  document.getElementById('dailyLimit').textContent = config.greeting?.daily_limit || 50;
+
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'status-badge';
+  if (state.running && !state.paused) {
+    badge.classList.add('status-running'); badge.textContent = '运行中';
+  } else if (state.paused) {
+    badge.classList.add('status-paused'); badge.textContent = '已暂停';
+  } else {
+    badge.classList.add('status-idle'); badge.textContent = '空闲';
+  }
+
+  const devStatus = document.getElementById('deviceStatus');
+  if (state.device_connected) {
+    devStatus.textContent = (state.device_type === 'usb' ? 'USB 已连接' : '模拟器已连接');
+    devStatus.style.color = '#52c41a';
+  } else {
+    devStatus.textContent = '未连接';
+    devStatus.style.color = '#999';
+  }
+  document.getElementById('btnStart').disabled = state.running && !state.paused;
+  document.getElementById('btnPause').disabled = !state.running || state.paused;
+  document.getElementById('btnStop').disabled = !state.running;
+}
+
+function connectLogStream() {
+  const evtSource = new EventSource('/api/logs');
+  evtSource.onmessage = (event) => { if (event.data) addLog(event.data); };
+  evtSource.onerror = () => { setTimeout(connectLogStream, 3000); };
+}
+
+function addLog(msg) {
+  const panel = document.getElementById('logPanel');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  const ts = new Date().toTimeString().slice(0,8);
+  line.textContent = `[${ts}] ${msg}`;
+  panel.appendChild(line);
+  panel.scrollTop = panel.scrollHeight;
+}
+
+setInterval(refreshState, 3000);
+init();
+</script>
+</body>
+</html>

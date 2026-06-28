@@ -1,0 +1,47 @@
+{
+  "profile": {
+    "name": "",
+    "gender": 0,
+    "birth": "",
+    "current_city": "",
+    "education": "",
+    "experience_years": "",
+    "apply_status": "",
+    "resume_file": ""
+  },
+  "search": {
+    "keywords": [
+      "Python开发",
+      "后端开发"
+    ],
+    "cities": [
+      "郑州"
+    ],
+    "salary_min": "4",
+    "salary_max": "",
+    "educations": [
+      "不限"
+    ],
+    "experiences": [
+      "1年以下",
+      "应届生"
+    ],
+    "job_type": "",
+    "industry": "",
+    "scale": ""
+  },
+  "greeting": {
+    "use_ai": true,
+    "templates": [
+      "您好，我对贵司的{职位名称}岗位很感兴趣，期待与您进一步沟通。",
+      "您好，看到贵司在招{职位名称}，方便聊一下吗？"
+    ],
+    "interval_seconds": 5,
+    "daily_limit": 50
+  },
+  "deepseek_api_key": "sk-your-api-key-here",
+  "resume_text": "在这里粘贴你的简历内容...",
+  "device_type": "usb",
+  "device_serial": "",
+  "device_addr": "127.0.0.1:5555"
+}
